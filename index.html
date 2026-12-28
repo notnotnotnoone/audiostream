@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Hear your PC through your phone. Scan, tap Listen, done.">
+<meta name="theme-color" content="#f0f1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Audiostream">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<title>Audiostream</title>
+</head>
+<body data-state="ready">
+<header><h1 id="title">Audiostream</h1><span id="clock"></span></header>
+<main>
+  <section class="card bleed" id="sound"><div class="head"><h2>Sound</h2><span id="turn">Drag to turn it</span></div>
+    <canvas id="land" height="236" role="img" aria-label="Moving landscape of the sound, bass on the left, treble on the right"></canvas>
+    <div class="axis"><span>Bass</span><span>Mids</span><span>Treble</span></div></section>
+
+  <section id="start"><p id="text" role="status">Listen to your PC</p></section>
+
+  <div id="show">
+  <section class="card wide"><div class="head"><h2>Delay</h2><span>1 dot = 20 pieces</span></div>
+    <p class="big"><span id="delay"></span><small>ms behind your PC</small></p>
+    <canvas id="trip" height="112" role="img" aria-label="Pieces of sound travelling from the PC to the phone"></canvas>
+    <div class="stops"><span>PC<b id="d0"></b></span><span>Wi-Fi<b id="d1"></b></span><span>Safety<b id="d2"></b></span><span>Phone<b id="d3"></b></span></div></section>
+  <section class="card"><div class="head"><h2>Notes</h2><span id="note"></span></div>
+    <canvas id="notes" height="150" role="img" aria-label="Musical notes playing now, joined when they sound together"></canvas></section>
+  <section class="card"><div class="head"><h2>Stereo</h2></div>
+    <canvas id="stereo" height="129" role="img" aria-label="How wide the sound is"></canvas><div class="axis"><span>Left</span><span>Right</span></div></section>
+  <section class="card wide bleed"><div class="head"><h2>Every piece of sound</h2><span>400 a second</span></div>
+    <canvas id="blocks" height="196" role="img" aria-label="One block for each piece of the last second, taller when louder"></canvas>
+    <div class="key"><span><i class="net"></i>Clean</span><span><i class="warn"></i><b id="rescued">0</b> rescued</span><span><i class="bad"></i><b id="lost">0</b> lost</span><span class="end">last minute</span></div></section>
+  <section class="card"><div class="head"><h2>Wi-Fi</h2><span id="arrived"></span></div>
+    <canvas id="wifi" height="130" role="img" aria-label="The last 4 minutes, one dot a second"></canvas><div class="axis"><span>Last 4 minutes</span></div></section>
+  <section class="card"><div class="head"><h2>Timing</h2><span id="spread"></span></div>
+    <canvas id="timing" height="130" role="img" aria-label="How early or late pieces arrive"></canvas><div class="axis"><span>Early</span><span>Late</span></div></section>
+  <section class="card wide bleed"><div class="head"><h2>The mix</h2><span>last 8 seconds</span></div>
+    <canvas id="mix" height="104" role="img" aria-label="Bass, mids and treble over the last 8 seconds"></canvas>
+    <div class="key"><span><i class="h1"></i>Treble</span><span><i class="h2"></i>Mids</span><span><i class="h3"></i>Bass</span></div></section>
+  <section class="card wide"><div class="head"><h2>This session</h2></div>
+    <dl><div><dt>Pieces received</dt><dd id="played">0</dd></div><div><dt>Data used</dt><dd id="data">0 MB</dd></div>
+      <div><dt>Longest clean run</dt><dd id="clean">0 s</dd></div><div><dt>Missing pieces rescued</dt><dd id="saved">None missing</dd></div></dl></section>
+  </div>
+  <pre id="details" hidden></pre>
+</main>
+<footer>
+  <div id="modes" role="group" aria-label="Mode"><button type="button" data-mode="smooth">Smooth</button><button type="button" data-mode="gaming">Gaming</button></div>
+  <button type="button" id="go">Listen</button>
+</footer>
+<noscript>Audiostream needs JavaScript turned on.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

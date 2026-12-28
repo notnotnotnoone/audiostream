@@ -1,0 +1,4 @@
+*.test.js
+sim.js
+embed.go
+node_modules

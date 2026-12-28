@@ -66,7 +66,7 @@ async function wakeSound() {
     ctx ??= new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 });
     const awake = ctx.resume(); // has to start inside the tap
     ctx.onstatechange = () => { if (ctx.state !== 'running' && active()) ctx.resume().catch(() => {}); };
-    await ctx.audioWorklet.addModule('player.js');
+    await ctx.audioWorklet.addModule('player.js?v=2');
     player = new AudioWorkletNode(ctx, 'pc-player', { numberOfInputs: 0, outputChannelCount: [2] });
     player.port.onmessage = (e) => { playerStats = e.data; };
     player.connect(ctx.destination);
@@ -112,7 +112,7 @@ async function connect() {
   };
   try {
     pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') me.gone('connection failed'); };
-    const dc = me.dc = pc.createDataChannel('audio', { ordered: false, maxRetransmits: 0 });
+    const dc = me.dc = pc.createDataChannel('audio', { ordered: false, maxPacketLifeTime: 1500 });
     dc.binaryType = 'arraybuffer';
     dc.onopen = () => dc.send(JSON.stringify({ t: 'hello', v: 1, secret: base64url(target.secret) }));
     dc.onclose = () => me.gone('channel closed');

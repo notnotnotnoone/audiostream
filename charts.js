@@ -1,5 +1,5 @@
 // Draws the dashboard. Everything that moves here comes from the sound playing or the pieces arriving.
-import { CLEAN, RESCUED, LOST } from './tracker.js';
+import { CLEAN, RESCUED, LOST } from './tracker.js?v=4';
 import { COLS, landscape, notes } from './listen.js';
 
 const ROWS = 34, ROW_MS = 60, MIX_ROWS = 134;
@@ -199,7 +199,8 @@ export class Charts {
     land.show();
   }
 
-  // One dot stands for 20 pieces, so the trip is slow enough to see. It shows the worst that happened to them.
+  // Shown 20 times slower than real. A dot stands for 20 pieces, or more when the delay is long, so there is
+  // room for all of them. It shows the worst that happened to its pieces.
   drawTrip(now, t) {
     const [x, w, h] = paper('trip'), m = h / 2, z = [0, 0.17, 0.38, 0.82, 1].map((f) => f * w);
     x.fillStyle = color.line;
@@ -210,12 +211,14 @@ export class Charts {
     x.roundRect(z[3] + 6, m - 22, z[4] - z[3] - 6, 44, 12);
     x.fill();
     const head = t.head(now) - 48, [pc, air, safe, phone] = this.delay ?? [10, 5, 120, 15]; // 48 back: old enough to know their fate
-    const t1 = pc, t2 = pc + Math.max(5, air), t3 = t2 + safe, t4 = t3 + phone, first = Math.floor(head / 20);
+    const t1 = pc, t2 = pc + Math.max(5, air), t3 = t2 + safe, t4 = t3 + phone;
+    const per = 20 * 2 ** Math.max(0, Math.ceil(Math.log2(t4 / 300))), first = Math.floor(head / per);
+    setText('dot', `1 dot = ${per} pieces`);
     for (let i = 0; i < 200; i++) {
-      const n = first - i, age = (head / 20 - n) * 2.5;
-      if (age > t4 || n * 20 < t.first) break;
+      const n = first - i, age = ((head / per - n) * per) / 8;
+      if (age > t4 || n * per < t.first) break;
       let kind = CLEAN;
-      for (let k = 0; k < 20; k++) kind = Math.max(kind, t.kind(n * 20 + k));
+      for (let k = 0; k < per; k++) kind = Math.max(kind, t.kind(n * per + k));
       const lane = n % 7, y = m + (lane - 3) * ((h - 30) / 6.6), safeAt = kind === RESCUED ? Math.min(t3 - 1, t2 + 20) : t2;
       let px, py, alpha = 1;
       if (age < t1) { px = 8 + ((z[1] - 12) * age) / t1; py = m; } else if (age < safeAt) {

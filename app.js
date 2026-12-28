@@ -1,7 +1,7 @@
 import { parseFragment, icePassword, buildAnswer } from './handshake.js';
 import { nextState } from './session.js';
-import { Tracker } from './tracker.js';
-import { Charts } from './charts.js';
+import { Tracker } from './tracker.js?v=4';
+import { Charts } from './charts.js?v=4';
 
 const SCREENS = {
   ready: ['Listen to your PC', 'Listen'],
@@ -20,7 +20,7 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } },
 };
 
-let state = 'ready', target, mode = store.get('mode') === 'gaming' ? 'gaming' : 'smooth';
+let state = 'ready', target, smooth = Math.max(0, Math.min(1, +(store.get('smooth') ?? 0.6) || 0));
 let ctx, player, ears, link = null, tracker = null, playerStats = {}, roundTrip = 10;
 let waitingSince = 0, tries = 0, retryTimer, startedAt = 0, lastProblem = '', wake = null;
 
@@ -32,7 +32,6 @@ function show() {
   $('title').textContent = busy ? text : 'Audiostream';
   $('text').textContent = text;
   $('go').textContent = button;
-  document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
 }
 
 function happen(event) {
@@ -66,14 +65,14 @@ async function wakeSound() {
     ctx ??= new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 });
     const awake = ctx.resume(); // has to start inside the tap
     ctx.onstatechange = () => { if (ctx.state !== 'running' && active()) ctx.resume().catch(() => {}); };
-    await ctx.audioWorklet.addModule('player.js?v=2');
+    await ctx.audioWorklet.addModule('player.js?v=3');
     player = new AudioWorkletNode(ctx, 'pc-player', { numberOfInputs: 0, outputChannelCount: [2] });
     player.port.onmessage = (e) => { playerStats = e.data; };
     player.connect(ctx.destination);
     ears = makeEars(player);
     await awake;
   }
-  player.port.postMessage({ mode });
+  player.port.postMessage({ smooth });
 }
 
 // Side taps for the charts. They never sit between the player and the speaker.
@@ -112,7 +111,7 @@ async function connect() {
   };
   try {
     pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') me.gone('connection failed'); };
-    const dc = me.dc = pc.createDataChannel('audio', { ordered: false, maxPacketLifeTime: 1500 });
+    const dc = me.dc = pc.createDataChannel('audio', { ordered: false, maxPacketLifeTime: 4000 });
     dc.binaryType = 'arraybuffer';
     dc.onopen = () => dc.send(JSON.stringify({ t: 'hello', v: 1, secret: base64url(target.secret) }));
     dc.onclose = () => me.gone('channel closed');
@@ -145,7 +144,7 @@ function hear(me, data) {
   const samples = new Int16Array(data, 4, 240);
   let sum = 0;
   for (let i = 0; i < 240; i++) sum += Math.abs(samples[i]);
-  tracker.packet(new DataView(data).getUint32(0, true), now, Math.min(1, (sum / 240 / 32768) ** 0.6 * 2.1));
+  tracker.packet(new DataView(data).getUint32(0, true), now, Math.min(1, (sum / 240 / 32768) ** 0.6 * 2.1), playerStats.bufMs);
   player.port.postMessage(data, [data]);
 }
 
@@ -172,7 +171,7 @@ setInterval(() => {
 
 function report() {
   return {
-    t: 'stats', state, mode, delay: delay()?.map(Math.round).join(' + '), ...playerStats, roundTrip: Math.round(roundTrip * 10) / 10, longestClean: tracker?.longestClean,
+    t: 'stats', state, smooth, delay: delay()?.map(Math.round).join(' + '), ...playerStats, roundTrip: Math.round(roundTrip * 10) / 10, longestClean: tracker?.longestClean,
     base: ctx?.baseLatency, out: ctx?.outputLatency, rate: ctx?.sampleRate, audio: ctx?.state, hidden: document.hidden, problem: lastProblem, phone: navigator.userAgent,
   };
 }
@@ -202,14 +201,16 @@ $('go').onclick = async () => {
   if (state === 'connecting') connect();
 };
 
-document.querySelectorAll('[data-mode]').forEach((b) => {
-  b.onclick = () => {
-    mode = b.dataset.mode;
-    store.set('mode', mode);
-    player?.port.postMessage({ mode });
-    show();
-  };
-});
+const slider = $('smooth');
+const fill = () => slider.style.setProperty('--at', slider.value * 100 + '%');
+slider.value = smooth;
+fill();
+slider.oninput = fill;
+slider.onchange = () => { // on letting go: moving the sound for every step on the way would stutter
+  smooth = +slider.value;
+  store.set('smooth', smooth);
+  player?.port.postMessage({ smooth });
+};
 
 async function keepScreenOn() {
   try { wake = await navigator.wakeLock?.request('screen'); } catch { /* low battery */ }

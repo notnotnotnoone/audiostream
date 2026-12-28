@@ -61,14 +61,22 @@ button {
 button:active { scale: .97; }
 button:focus-visible { outline: 3px solid var(--delay); outline-offset: 2px; }
 #go { background: var(--ink); color: var(--bg); flex: 1; min-height: 64px; font-size: 20px; border-radius: 32px; }
-#modes { flex: 1; display: flex; background: var(--card); border-radius: 28px; padding: 4px; box-shadow: 0 4px 16px rgb(0 0 0 / .1); }
-#modes button { flex: 1; min-height: 48px; background: none; color: var(--mut); border-radius: 24px; }
-#modes button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+#speed {
+  flex: 1; min-width: 0; min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 16px; font-size: 15px; font-weight: 600;
+  background: var(--card); border-radius: 28px; box-shadow: 0 4px 16px rgb(0 0 0 / .1); -webkit-user-select: none; user-select: none;
+}
+#smooth { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 56px; margin: 0; background: none; cursor: pointer; touch-action: none; }
+#smooth::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--delay) var(--at), var(--line) var(--at)); }
+#smooth::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 14px; background: var(--ink); border: 3px solid var(--card); }
+#smooth::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--delay) var(--at), var(--line) var(--at)); }
+#smooth::-moz-range-thumb { width: 22px; height: 22px; border-radius: 14px; background: var(--ink); border: 3px solid var(--card); }
+#smooth:focus-visible { outline: none; }
+#speed:has(:focus-visible) { outline: 3px solid var(--delay); outline-offset: 2px; }
 #details { font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; background: var(--card); border-radius: 18px; padding: 14px; overflow-wrap: anywhere; }
 #show, #sound { transition: opacity .3s; }
 
 /* The dashboard shows while sound is on its way. Every other screen is one message and one button. */
-body:not([data-state=playing], [data-state=retrying]) :is(#show, #modes, #clock, #turn) { display: none; }
+body:not([data-state=playing], [data-state=retrying]) :is(#show, #speed, #clock, #turn) { display: none; }
 :is([data-state=playing], [data-state=retrying]) #start { display: none; }
 :is([data-state=playing], [data-state=retrying]) #go {
   flex: none; min-height: 56px; padding: 0 26px; font-size: 16px; border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 4px 16px rgb(0 0 0 / .1);
@@ -76,5 +84,5 @@ body:not([data-state=playing], [data-state=retrying]) :is(#show, #modes, #clock,
 [data-state=retrying] :is(#show, #sound) { opacity: .45; }
 :is([data-state=nocode], [data-state=oldpc]) footer { display: none; }
 :is([data-state=lost], [data-state=replaced], [data-state=nocode], [data-state=oldpc]) #text { font-size: 28px; }
-@media (max-width: 345px) { #text { font-size: 32px; } .stops { font-size: 11px; } .stops b { font-size: 12px; } }
+@media (max-width: 345px) { #speed { padding: 0 12px; gap: 8px; font-size: 14px; } #text { font-size: 32px; } .stops { font-size: 11px; } .stops b { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

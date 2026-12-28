@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="funnel-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 <title>Audiostream</title>
 </head>
 <body data-state="ready">
@@ -24,7 +24,7 @@
   <section id="start"><p id="text" role="status">Listen to your PC</p></section>
 
   <div id="show">
-  <section class="card wide"><div class="head"><h2>Delay</h2><span>1 dot = 20 pieces</span></div>
+  <section class="card wide"><div class="head"><h2>Delay</h2><span id="dot">1 dot = 20 pieces</span></div>
     <p class="big"><span id="delay"></span><small>ms behind your PC</small></p>
     <canvas id="trip" height="112" role="img" aria-label="Pieces of sound travelling from the PC to the phone"></canvas>
     <div class="stops"><span>PC<b id="d0"></b></span><span>Wi-Fi<b id="d1"></b></span><span>Safety<b id="d2"></b></span><span>Phone<b id="d3"></b></span></div></section>
@@ -49,10 +49,10 @@
   <pre id="details" hidden></pre>
 </main>
 <footer>
-  <div id="modes" role="group" aria-label="Mode"><button type="button" data-mode="smooth">Smooth</button><button type="button" data-mode="gaming">Gaming</button></div>
+  <label id="speed"><span>Fast</span><input type="range" id="smooth" min="0" max="1" step="0.05" aria-label="From fast to smooth"><span>Smooth</span></label>
   <button type="button" id="go">Listen</button>
 </footer>
 <noscript>Audiostream needs JavaScript turned on.</noscript>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

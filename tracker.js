@@ -1,7 +1,7 @@
 // Follows what happened to every 2.5 ms piece of sound, for the charts.
 export const WAITING = 0, CLEAN = 1, RESCUED = 2, LOST = 3;
 
-const KEEP = 8192, BACK = 8, SETTLE = 24, RESTART = 2000, PIECE_MS = 2.5, PER_SECOND = 400;
+const KEEP = 32768, BACK = 8, SETTLE = 24, RESTART = 2000, PIECE_MS = 2.5, PER_SECOND = 400;
 
 export class Tracker {
   constructor() {
@@ -15,16 +15,27 @@ export class Tracker {
     this.newest = -1;
   }
 
-  packet(seq, now, loud) {
+  // room: how late in ms a piece may be and still be heard.
+  packet(seq, now, loud, room = 0) {
     this.received++;
     if (this.newest < 0 || Math.abs(seq - this.newest) > RESTART) this.begin(seq, now);
     const lateness = now - seq * PIECE_MS - this.offset;
     this.offset += Math.max(-1, Math.min(1, lateness)) * 0.02;
     if (this.kind(seq) === WAITING) this.mark(seq, CLEAN, loud);
+    if (lateness < room) { this.save(seq, loud); this.save(seq - BACK, loud); }
     this.lates[seq % KEEP] = lateness;
     if (seq - BACK >= this.first && this.kind(seq - BACK) === WAITING) this.mark(seq - BACK, RESCUED, loud);
     if (seq > this.newest) this.newest = seq;
     while (this.settled < this.newest - SETTLE) this.settle(this.settled++);
+  }
+
+  // It was given up on, but was sent again and arrived in time after all.
+  save(seq, loud) {
+    if (seq < this.first || this.kind(seq) !== LOST) return;
+    this.mark(seq, RESCUED, loud);
+    const second = this.seconds[this.base + Math.floor((seq - this.first) / PER_SECOND)];
+    this.lost--; second.lost--;
+    this.rescued++; second.rescued++;
   }
 
   begin(seq, now) {
